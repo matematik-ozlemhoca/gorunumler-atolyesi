@@ -155,7 +155,7 @@ button, select, input { font: inherit; color: inherit; }
 .badge.answer { background: var(--coral); }
 
 /* Sunum (tam ekran) */
-.present .foot, .present .info, .present .brand p { display: none; }
+.present .foot, .present .info, .present .brand p, .present .insta { display: none; }
 .present .layout { padding-bottom: 18px; }
 .present .stage { min-height: 0; }
 .score b { color: var(--ok); font-size: 1.15rem; }
