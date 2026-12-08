@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Görünümler Atölyesi</title>
+  <meta name="claude:search" content="Türkçe etkileşimli matematik aracı: küplerle 3B yapı kurulur, üstten, önden, sağdan ve soldan görünümleri anında çizilir. Dikdörtgenler prizması modu ve görünümlerden yapı kurma alıştırması içerir. Döndürülebilir izometrik sahne, kareli kâğıt üzerinde görünüm panelleri; plans and elevations, ortaokul geometri.">
+  <meta name="description" content="Küplerle yapı kur, üstten, önden ve yandan görünümlerini anında gör.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <polygon points="20,4 35,12 20,20 5,12" fill="#f39b8f"/>
+        <polygon points="5,12 20,20 20,36 5,28" fill="#ef6f5e"/>
+        <polygon points="35,12 20,20 20,36 35,28" fill="#c9503f"/>
+      </svg>
+      <div>
+        <h1>Görünümler Atölyesi</h1>
+        <p>Üstten, önden ve yandan görünüm</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <nav class="tabs" role="tablist" aria-label="Mod">
+        <button role="tab" class="tab" data-mode="build" aria-selected="true">Küplerle Yapı</button>
+        <button role="tab" class="tab" data-mode="cuboid" aria-selected="false">Dikdörtgenler Prizması</button>
+        <button role="tab" class="tab" data-mode="solid" aria-selected="false">Prizma ve Piramit</button>
+        <button role="tab" class="tab" data-mode="practice" aria-selected="false" title="Görünümlere uyan yapıyı kur">Yapıyı Kur</button>
+        <button role="tab" class="tab" data-mode="draw" aria-selected="false" title="Yapının görünümlerini çiz">Görünümü Çiz</button>
+      </nav>
+      <button class="btn fs-btn" id="fullscreen" title="Tam ekran (akıllı tahta için)">⛶ Tam ekran</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="left-col">
+    <section class="stage card" aria-label="3B sahne">
+      <div class="toolbar" data-for="build practice">
+        <select class="preset" id="preset" aria-label="Hazır yapılar">
+          <option value="">Hazır yapılar…</option>
+        </select>
+        <div class="seg" role="group" aria-label="Araç">
+          <button class="seg-btn" data-tool="add" aria-pressed="true">＋ Ekle</button>
+          <button class="seg-btn" data-tool="remove" aria-pressed="false">－ Sil</button>
+        </div>
+        <div class="swatches" role="group" aria-label="Küp rengi"></div>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="undo" title="Geri al (Ctrl+Z)">↶ Geri al</button>
+        <button class="btn ghost" id="clear">Temizle</button>
+      </div>
+
+      <div class="toolbar" data-for="cuboid" hidden>
+        <label class="range">Genişlik <input type="range" min="1" max="6" value="3" data-dim="w"><output>3</output></label>
+        <label class="range">Derinlik <input type="range" min="1" max="6" value="2" data-dim="d"><output>2</output></label>
+        <label class="range">Yükseklik <input type="range" min="1" max="6" value="2" data-dim="h"><output>2</output></label>
+      </div>
+
+      <div class="toolbar" data-for="solid" hidden>
+        <div class="seg" role="group" aria-label="Cisim">
+          <button class="seg-btn" data-solid="prism" aria-pressed="true">Prizma</button>
+          <button class="seg-btn" data-solid="pyramid" aria-pressed="false">Piramit</button>
+        </div>
+        <div class="stepper" role="group" aria-label="Taban kenar sayısı">
+          <span>Taban kenarı</span>
+          <button class="btn ghost" id="nMinus" aria-label="Azalt">−</button>
+          <output id="nOut">6</output>
+          <button class="btn ghost" id="nPlus" aria-label="Artır">+</button>
+        </div>
+        <label class="range">Yükseklik <input type="range" min="1" max="6" step="0.5" value="3" data-solid-prop="h"><output>3</output></label>
+        <label class="range">Döndür <input type="range" min="0" max="180" step="5" value="0" data-solid-prop="rot"><output>0°</output></label>
+        <label class="range">Saydamlık <input type="range" min="0.15" max="1" step="0.05" value="0.6" data-solid-prop="alpha"><output>%60</output></label>
+      </div>
+
+      <div class="toolbar" data-for="practice draw" hidden>
+        <label class="select">Zorluk
+          <select id="difficulty">
+            <option value="easy">Kolay</option>
+            <option value="mid" selected>Orta</option>
+            <option value="hard">Zor</option>
+          </select>
+        </label>
+        <button class="btn" id="newTask">Yeni soru</button>
+        <button class="btn primary" id="check">Kontrol et</button>
+        <button class="btn ghost" id="reveal" hidden>Cevabı göster</button>
+        <div class="spacer"></div>
+        <span class="score">Doğru: <b id="score">0</b></span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="scene" aria-label="Döndürülebilir 3B küp yapısı"></canvas>
+        <p class="hint" id="hint"></p>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="camera-bar" role="group" aria-label="Bakış açısı">
+        <span>Bakış:</span>
+        <button class="chip" data-cam="free">Serbest</button>
+        <button class="chip" data-cam="front">Önden</button>
+        <button class="chip" data-cam="right">Sağdan</button>
+        <button class="chip" data-cam="left">Soldan</button>
+        <button class="chip" data-cam="top">Üstten</button>
+      </div>
+    </section>
+
+    <aside class="info card" id="info"></aside>
+    </div>
+
+    <section class="views" aria-label="Görünümler">
+      <article class="view-card card" data-view="plan">
+        <header>
+          <h2>Üstten Görünüm</h2>
+          <button class="mini" data-toggle="plan">Gizle</button>
+        </header>
+        <div class="view-body"><canvas></canvas><div class="cover">?<small>Göstermek için tıkla</small></div></div>
+      </article>
+
+      <article class="view-card card" data-view="front">
+        <header>
+          <h2>Önden Görünüm</h2>
+          <button class="mini" data-toggle="front">Gizle</button>
+        </header>
+        <div class="view-body"><canvas></canvas><div class="cover">?<small>Göstermek için tıkla</small></div></div>
+      </article>
+
+      <article class="view-card card" data-view="left">
+        <header>
+          <h2>Soldan Görünüm</h2>
+          <button class="mini" data-toggle="left">Gizle</button>
+        </header>
+        <div class="view-body"><canvas></canvas><div class="cover">?<small>Göstermek için tıkla</small></div></div>
+      </article>
+
+      <article class="view-card card" data-view="right">
+        <header>
+          <h2>Sağdan Görünüm</h2>
+          <button class="mini" data-toggle="right">Gizle</button>
+        </header>
+        <div class="view-body"><canvas></canvas><div class="cover">?<small>Göstermek için tıkla</small></div></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">Sahneyi döndürmek için sürükle. Her görünüm, cisme ok yönünden dik bakınca görülen şekildir.
+    <span class="credit">© matematik_ozlemhoca</span>
+  </footer>
+
+  <a class="insta" href="https://www.instagram.com/matematik_ozlemhoca/" target="_blank" rel="noopener" aria-label="Instagram: matematik_ozlemhoca">
+    <span class="ig">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/>
+      </svg>
+    </span>
+    <span class="name">@matematik_ozlemhoca</span>
+  </a>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
